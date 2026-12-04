@@ -220,6 +220,17 @@ class MushafMadinahApp {
       settingsPopover: document.getElementById('settingsPopover'),
       popFontDecBtn: document.getElementById('popFontDecBtn'),
       popFontIncBtn: document.getElementById('popFontIncBtn'),
+      popMeaningBtn: document.getElementById('popMeaningBtn'),
+      popExitWriteBtn: document.getElementById('popExitWriteBtn'),
+
+      writeFloatingDock: document.getElementById('writeFloatingDock'),
+      dockSurahBtn: document.getElementById('dockSurahBtn'),
+      dockToolsToggleBtn: document.getElementById('dockToolsToggleBtn'),
+      dockColorDot: document.getElementById('dockColorDot'),
+      dockUndoBtn: document.getElementById('dockUndoBtn'),
+      dockAudioToggleBtn: document.getElementById('dockAudioToggleBtn'),
+      dockMoreMenuBtn: document.getElementById('dockMoreMenuBtn'),
+      dockExitWriteBtn: document.getElementById('dockExitWriteBtn'),
 
       drawToolbar: document.getElementById('drawToolbar'),
       toolPenBtn: document.getElementById('toolPenBtn'),
@@ -307,6 +318,7 @@ class MushafMadinahApp {
       (this.isTwoPageActive() && this.canvasEngineLeft && this.canvasEngineLeft.redoStack.length > 0)
     );
     this.el.undoBtn.disabled = !canUndo;
+    if (this.el.dockUndoBtn) this.el.dockUndoBtn.disabled = !canUndo;
     this.el.redoBtn.disabled = !canRedo;
     const pageLabel = this.isTwoPageActive() && this.leftPage
       ? `Hal. ${this.rightPage}–${this.leftPage}`
@@ -391,8 +403,22 @@ class MushafMadinahApp {
   _closeAllPopovers() {
     this.el.settingsPopover?.classList.remove('open');
     this.el.settingsPopoverBtn?.classList.remove('active');
+    this.el.dockMoreMenuBtn?.classList.remove('active');
+    this.el.dockMoreMenuBtn?.setAttribute('aria-expanded', 'false');
     this.el.audioPopover?.classList.remove('open');
     this.el.audioPopoverBtn?.classList.remove('active');
+  }
+
+  _setDrawToolbarOpen(open) {
+    this.el.drawToolbar?.classList.toggle('collapsed', !open);
+    this.el.dockToolsToggleBtn?.classList.toggle('active', open);
+    this.el.dockToolsToggleBtn?.setAttribute('aria-expanded', String(open));
+  }
+
+  _syncDockColorDot() {
+    if (!this.el.dockColorDot || !this.canvasEngine) return;
+    this.el.dockColorDot.style.background =
+      this.canvasEngine.tool === 'eraser' ? 'var(--ink-muted)' : this.canvasEngine.color;
   }
 
   _setMeaningPanelOpen(open, triggerRefit = true) {
@@ -545,12 +571,79 @@ class MushafMadinahApp {
       if (
         !e.target.closest('#settingsPopover') &&
         !e.target.closest('#settingsPopoverBtn') &&
+        !e.target.closest('#dockMoreMenuBtn') &&
         !e.target.closest('#audioPopover') &&
         !e.target.closest('#audioPopoverBtn')
       ) {
         this._closeAllPopovers();
       }
+      if (
+        this.interactionMode === 'draw' &&
+        !this.el.drawToolbar.classList.contains('collapsed') &&
+        !e.target.closest('#drawToolbar') &&
+        !e.target.closest('#writeFloatingDock')
+      ) {
+        this._setDrawToolbarOpen(false);
+      }
     });
+
+    // Floating Write-Mode Compact Dock
+    this.el.dockSurahBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this._closeAllPopovers();
+      this._setDrawToolbarOpen(false);
+      this._toggleDrawer(true);
+    });
+
+    this.el.dockToolsToggleBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = this.el.drawToolbar.classList.contains('collapsed');
+      this._closeAllPopovers();
+      this._setDrawToolbarOpen(willOpen);
+    });
+
+    this.el.dockUndoBtn?.addEventListener('click', () => this._performUndo());
+
+    this.el.dockAudioToggleBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !document.body.classList.contains('write-audio-open');
+      document.body.classList.toggle('write-audio-open', willOpen);
+      this.el.dockAudioToggleBtn.classList.toggle('active', willOpen);
+      this.el.dockAudioToggleBtn.setAttribute('aria-expanded', String(willOpen));
+      setTimeout(() => this._forEachCanvas((c) => c.resize()), 60);
+    });
+
+    this.el.dockMoreMenuBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !this.el.settingsPopover.classList.contains('open');
+      this._setDrawToolbarOpen(false);
+      this._closeAllPopovers();
+      if (willOpen) {
+        this.el.settingsPopover.classList.add('open');
+        this.el.dockMoreMenuBtn.classList.add('active');
+        this.el.dockMoreMenuBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    this.el.dockExitWriteBtn?.addEventListener('click', () => this.setInteractionMode('read'));
+    this.el.popExitWriteBtn?.addEventListener('click', () => {
+      this._closeAllPopovers();
+      this.setInteractionMode('read');
+    });
+    this.el.popMeaningBtn?.addEventListener('click', () => {
+      this._closeAllPopovers();
+      const isCollapsed = this.el.meaningPanel.classList.contains('collapsed');
+      this._setMeaningPanelOpen(isCollapsed, true);
+    });
+
+    // Auto-tuck floating menus the moment user starts writing on the canvas
+    const onCanvasTouchStart = () => {
+      if (this.interactionMode !== 'draw') return;
+      if (!this.el.drawToolbar.classList.contains('collapsed')) this._setDrawToolbarOpen(false);
+      if (this.el.settingsPopover.classList.contains('open')) this._closeAllPopovers();
+    };
+    this.el.mushafStage?.addEventListener('pointerdown', onCanvasTouchStart, { capture: true });
+    this.el.mushafStageLeft?.addEventListener('pointerdown', onCanvasTouchStart, { capture: true });
 
     // Makna Panel
     this.el.toggleMeaningBtn.addEventListener('click', () => {
@@ -706,6 +799,7 @@ class MushafMadinahApp {
         this._stepPage(-1);
       } else if (e.key === 'Escape') {
         this._closeAllPopovers();
+        if (this.interactionMode === 'draw') this._setDrawToolbarOpen(false);
         this._toggleDrawer(false);
         if (!this._isDesktopWide()) this._setMeaningPanelOpen(false, false);
       }
@@ -1068,16 +1162,26 @@ class MushafMadinahApp {
     const isDraw = mode === 'draw';
     this.el.modeReadBtn.classList.toggle('active', !isDraw);
     this.el.modeDrawBtn.classList.toggle('active', isDraw);
-    this.el.drawToolbar.classList.toggle('collapsed', !isDraw);
+    document.body.classList.toggle('write-focus-mode', isDraw);
+    if (!isDraw) {
+      document.body.classList.remove('write-audio-open');
+      this.el.dockAudioToggleBtn?.classList.remove('active');
+      this.el.dockAudioToggleBtn?.setAttribute('aria-expanded', 'false');
+    }
+    this._closeAllPopovers();
+    // In Write Focus Mode, keep the full draw toolbar collapsed by default
+    // so only the tiny floating icon dock hangs at the top until clicked.
+    this._setDrawToolbarOpen(false);
     this.el.mushafContent.classList.toggle('tracing-mode', isDraw);
     this.el.mushafContentLeft?.classList.toggle('tracing-mode', isDraw);
     this._forEachCanvas((c) => c.setMode(mode));
     this._updatePointerChipIdle();
+    this._syncDockColorDot();
     if (isDraw) {
-      if (!this._isDesktopWide()) this._setMeaningPanelOpen(false, false);
-      this.showToast('Mode Jiplak aktif — ayat diredupkan agar mudah ditulis ulang');
+      this._setMeaningPanelOpen(false, false);
+      this.showToast('Mode Tulis fokus aktif — ketuk ikon di atas untuk alat tulis & menu');
     }
-    setTimeout(() => this._forEachCanvas((c) => c.resize()), 60);
+    setTimeout(() => this._refitAllStages(), 60);
   }
 
   _applyTraceOpacity(pct) {
@@ -1130,6 +1234,7 @@ class MushafMadinahApp {
         else this._renderSwatches();
       });
     });
+    this._syncDockColorDot();
   }
 
   _applyTheme(theme) {

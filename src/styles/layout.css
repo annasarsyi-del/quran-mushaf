@@ -1323,3 +1323,153 @@ body.spread-two-active .meaning-panel.collapsed {
     width: 400px;
   }
 }
+
+/* ==========================================================================
+   WRITE FOCUS MODE — Floating Compact Icon Dock
+   Hides topbar, status strip, and audio bar so Mushaf fills the screen;
+   all tools & menus hang cleanly from a tiny floating pill at the top.
+   ========================================================================== */
+.write-floating-dock {
+  display: none;
+}
+
+.write-mode-only {
+  display: none;
+}
+
+body.write-focus-mode .write-mode-only {
+  display: flex;
+}
+
+body.write-focus-mode .topbar,
+body.write-focus-mode .mushaf-status-strip {
+  display: none;
+}
+
+body.write-focus-mode .audio-bar {
+  display: none;
+}
+
+body.write-focus-mode.write-audio-open .audio-bar {
+  display: flex;
+}
+
+body.write-focus-mode .mushaf-viewport {
+  padding-top: calc(48px + var(--safe-top));
+}
+
+body.write-focus-mode:not(.write-audio-open) .toast {
+  bottom: calc(16px + var(--safe-bottom));
+}
+
+body.write-focus-mode .write-floating-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  position: fixed;
+  top: calc(8px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14);
+  z-index: 65;
+  max-width: calc(100vw - 16px);
+}
+
+.dock-icon-btn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-secondary);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  flex-shrink: 0;
+}
+
+.dock-icon-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dock-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.dock-icon-btn.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.dock-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.dock-color-dot {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #154c42;
+  border: 1.5px solid var(--bg-elevated);
+  pointer-events: none;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-strong);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.dock-exit-btn {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dock-exit-btn:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Floating Draw Toolbar Dropdown below the Compact Dock */
+body.write-focus-mode .draw-toolbar {
+  position: fixed;
+  top: calc(50px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  justify-content: flex-start;
+  padding: 6px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  background: color-mix(in srgb, var(--bg-elevated) 95%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-lg);
+  z-index: 64;
+}
+
+/* Center the More/Settings Popover directly beneath the Floating Dock */
+body.write-focus-mode .popover-panel:not(.audio-popover) {
+  top: calc(50px + var(--safe-top));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  z-index: 95;
+}

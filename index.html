@@ -122,6 +122,37 @@
           <button id="popFontIncBtn" class="popover-choice">A+ Perbesar</button>
         </div>
       </div>
+      <div class="popover-row write-mode-only">
+        <span class="popover-label">Lainnya</span>
+        <div class="popover-inline">
+          <button id="popMeaningBtn" class="popover-choice">Panel Makna</button>
+          <button id="popExitWriteBtn" class="popover-choice">Mode Baca</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Compact Icon Dock (Shown in Write Focus Mode) -->
+    <div id="writeFloatingDock" class="write-floating-dock" role="toolbar" aria-label="Menu Cepat Mode Tulis">
+      <button id="dockSurahBtn" class="dock-icon-btn" title="Pilih Surah, Juz, atau Halaman" aria-label="Pilih Surah atau Halaman">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+      </button>
+      <button id="dockToolsToggleBtn" class="dock-icon-btn dock-tools-btn" title="Alat Tulis (Pena, Warna, Ukuran, Hapus)" aria-label="Buka alat tulis" aria-expanded="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span id="dockColorDot" class="dock-color-dot" aria-hidden="true"></span>
+      </button>
+      <button id="dockUndoBtn" class="dock-icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button id="dockAudioToggleBtn" class="dock-icon-btn" title="Tampilkan / Sembunyikan Pemutar Audio" aria-label="Pemutar audio" aria-expanded="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </button>
+      <button id="dockMoreMenuBtn" class="dock-icon-btn" title="Menu Lainnya (Tampilan, Tema, Huruf, Makna)" aria-label="Menu lainnya" aria-expanded="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+      </button>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <button id="dockExitWriteBtn" class="dock-icon-btn dock-exit-btn" title="Selesai Menulis (Kembali ke Mode Baca)" aria-label="Keluar mode tulis">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
 
     <!-- Single-Row Horizontally-Scrollable Drawing / Apple Pencil Toolbar -->
