@@ -1,0 +1,1325 @@
+/* ==========================================================================
+   Mushaf Al-Qalam — Multi-Device Responsive App Shell & Breakpoints
+   Optimized for:
+   - Phone Portrait (<= 639px)
+   - Phone Landscape (max-height <= 520px & landscape)
+   - Tablet Portrait (640px .. 1099px portrait)
+   - Tablet Landscape (640px .. 1099px landscape / >= 1100px)
+   - Laptop & Desktop (>= 1100px)
+   ========================================================================== */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* ==========================================================================
+   TOP BAR (Always single clean row across ALL devices & orientations)
+   ========================================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: var(--topbar-h);
+  padding: calc(6px + var(--safe-top)) 14px 6px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 45;
+  flex-shrink: 0;
+}
+
+.topbar-left, .topbar-center, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.topbar-left {
+  flex: 0 1 auto;
+}
+
+.topbar-center {
+  flex: 0 0 auto;
+}
+
+.topbar-right {
+  flex: 0 0 auto;
+  position: relative;
+}
+
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 6px;
+  min-height: 38px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+  max-width: 245px;
+  min-width: 0;
+}
+
+.brand-btn:hover {
+  border-color: var(--gold);
+}
+
+.brand-emblem {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--gold);
+}
+
+.surah-picker-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+
+.surah-picker-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 155px;
+}
+
+.surah-picker-sub {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 155px;
+}
+
+/* Segmented Controls */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-app);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--ink-primary);
+}
+
+.seg-btn.active {
+  background: var(--bg-elevated);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.seg-btn.mode-draw.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-secondary);
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.icon-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--border-strong);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Tablet-Landscape-ONLY 2-Page / 1-Page Toggle */
+.spread-toggle-wrap {
+  display: none;
+}
+
+body.is-tablet-landscape .spread-toggle-wrap {
+  display: inline-flex;
+}
+
+body.is-tablet-landscape .popover-spread-row {
+  display: flex;
+}
+
+.popover-spread-row {
+  display: none;
+}
+
+/* In 2-page book spread, keep Makna as a clean overlay drawer so both Mushaf pages get full width */
+body.spread-two-active .meaning-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(380px, 42vw);
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(0);
+}
+
+body.spread-two-active .meaning-panel.collapsed {
+  width: min(380px, 42vw);
+  transform: translateX(105%);
+  pointer-events: none;
+}
+
+/* Mobile-only compact settings trigger (shown below 920px) */
+.compact-only-btn {
+  display: none;
+}
+
+.desktop-view-switcher,
+.desktop-display-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Floating Popovers (Settings & Mobile Audio Options) */
+.popover-panel {
+  position: fixed;
+  top: calc(var(--topbar-h) + var(--safe-top) + 6px);
+  right: 12px;
+  width: min(300px, calc(100vw - 24px));
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  z-index: 95;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.popover-panel.open {
+  display: flex;
+}
+
+.popover-panel.audio-popover {
+  top: auto;
+  bottom: calc(var(--audiobar-h) + var(--safe-bottom) + 8px);
+  right: 12px;
+}
+
+.popover-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.popover-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.popover-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.popover-choice {
+  flex: 1;
+  min-width: 72px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink-secondary);
+}
+
+.popover-choice.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+/* ==========================================================================
+   DRAWING / APPLE PENCIL TOOLBAR
+   Single sleek strip (horizontally scrollable on narrow phones — never 3 rows!)
+   ========================================================================== */
+.draw-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  z-index: 38;
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.draw-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.draw-toolbar.collapsed {
+  display: none;
+}
+
+.tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 10px;
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.tool-group:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.tool-btn:hover {
+  background: var(--bg-app);
+  color: var(--ink-primary);
+}
+
+.tool-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--border-strong);
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+  transition: transform 0.14s ease;
+  flex-shrink: 0;
+}
+
+.swatch.active {
+  transform: scale(1.18);
+  border-color: var(--bg-elevated);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.size-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.size-slider-wrap input[type="range"] {
+  width: 72px;
+  accent-color: var(--accent);
+}
+
+.size-dot-preview {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.size-dot-preview span {
+  display: block;
+  border-radius: 999px;
+  background: var(--ink-primary);
+}
+
+.pencil-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  color: var(--ink-secondary);
+  background: var(--bg-surface);
+  white-space: nowrap;
+}
+
+.pencil-pill.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+/* ==========================================================================
+   MAIN WORKSPACE & MUSHAF VIEWPORT
+   ========================================================================== */
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.mushaf-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 18px 28px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   MAKNA KATA & KALIMAT PANEL
+   - Desktop / Tablet Landscape (>= 1100px): Docked side panel
+   - Tablet Portrait & Phone Landscape: Slide-over Right Drawer
+   - Phone Portrait (<= 639px): Smooth iOS-style Bottom Sheet
+   ========================================================================== */
+.meaning-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 16, 0.36);
+  backdrop-filter: blur(2px);
+  z-index: 48;
+  display: none;
+}
+
+.meaning-backdrop.open {
+  display: block;
+}
+
+.meaning-panel {
+  width: 364px;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s ease;
+  z-index: 52;
+}
+
+.meaning-panel.collapsed {
+  width: 0;
+  border-left: none;
+}
+
+.sheet-handle {
+  display: none;
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: 8px auto 0;
+  flex-shrink: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.word-spotlight {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.word-spotlight-ar {
+  font-family: 'KFGQPC Madinah', 'Amiri', serif;
+  font-size: 2.45rem;
+  line-height: 2.05;
+  margin-bottom: 4px;
+  color: var(--accent);
+  direction: rtl;
+}
+
+.word-spotlight-tr {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.word-spotlight-meaning {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 5px;
+}
+
+.word-spotlight-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 11px;
+  flex-wrap: wrap;
+}
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  transition: background 0.15s ease;
+}
+
+.btn-pill:hover {
+  background: var(--accent-hover);
+}
+
+.btn-pill.secondary {
+  background: var(--bg-app);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-pill.secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.section-card {
+  padding: 14px 15px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold-dark);
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sentence-meaning-text {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.word-breakdown-chips {
+  display: flex;
+  flex-wrap: wrap;
+  direction: rtl;
+  gap: 6px;
+}
+
+.mini-word-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+
+.mini-word-chip:hover {
+  border-color: var(--gold);
+}
+
+.mini-word-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mini-word-chip .ar {
+  font-family: 'KFGQPC Madinah', 'Amiri', serif;
+  font-size: 1.2rem;
+  line-height: 1.9;
+  color: var(--ink-arabic);
+}
+
+.mini-word-chip .id {
+  direction: ltr;
+  font-size: 0.67rem;
+  color: var(--ink-secondary);
+}
+
+.tadabbur-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.tadabbur-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ==========================================================================
+   BOTTOM AUDIO PLAYER BAR (Always single clean row!)
+   ========================================================================== */
+.audio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--audiobar-h);
+  padding: 8px 16px calc(8px + var(--safe-bottom));
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  z-index: 45;
+  flex-shrink: 0;
+}
+
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.play-main-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.play-main-btn:hover {
+  background: var(--accent-hover);
+}
+
+.audio-progress-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 110px;
+  max-width: 480px;
+}
+
+.audio-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.audio-meta-row span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.audio-meta-row span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.audio-track-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+
+.audio-options {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.audio-more-btn {
+  display: none;
+}
+
+.compact-select {
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.76rem;
+  font-weight: 600;
+  max-width: 165px;
+}
+
+.chip-toggle {
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.chip-toggle.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ==========================================================================
+   NAVIGATION DRAWER (114 Surah / 30 Juz / 604 Halaman)
+   ========================================================================== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 16, 0.45);
+  backdrop-filter: blur(3px);
+  z-index: 80;
+  display: none;
+}
+
+.drawer-backdrop.open {
+  display: block;
+}
+
+.surah-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(380px, 90vw);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  transform: translateX(-105%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surah-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 10px 14px 0;
+}
+
+.drawer-tab {
+  padding: 7px 8px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  background: var(--bg-app);
+}
+
+.drawer-tab.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.drawer-search-wrap {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-search {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.drawer-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.surah-list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.surah-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  text-align: left;
+  border: 1px solid transparent;
+}
+
+.surah-item:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+.surah-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.surah-num-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--gold-soft);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.surah-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.surah-item-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.surah-item-sub {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.surah-item-ar {
+  font-family: var(--font-arabic);
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+.page-jump-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 4px;
+}
+
+.page-jump-btn {
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.page-jump-btn:hover,
+.page-jump-btn.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.page-quick-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.page-quick-form input {
+  flex: 1;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.86rem;
+}
+
+.toast {
+  position: fixed;
+  bottom: calc(var(--audiobar-h) + var(--safe-bottom) + 14px);
+  left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--ink-primary);
+  color: var(--bg-mushaf);
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 110;
+  max-width: calc(100vw - 28px);
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.loading-state {
+  padding: 90px 20px;
+  text-align: center;
+  color: var(--ink-secondary);
+  font-size: 0.9rem;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (All 6 Device × Orientation Scenarios)
+   ========================================================================== */
+
+/* 1. Tablet Portrait & Narrow Laptop (< 1100px): Makna slides in from right */
+@media (max-width: 1099px) {
+  .meaning-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(380px, 88vw);
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(0);
+  }
+
+  .meaning-panel.collapsed {
+    width: min(380px, 88vw);
+    transform: translateX(105%);
+    pointer-events: none;
+  }
+
+  .madinah-book-wrap {
+    max-width: 720px;
+  }
+}
+
+/* 2. Tablet Portrait & Smaller (< 920px): Move secondary View/Font/Theme into crisp Settings Popover */
+@media (max-width: 920px) {
+  .desktop-view-switcher,
+  .desktop-display-tools {
+    display: none;
+  }
+
+  .compact-only-btn {
+    display: inline-flex;
+  }
+
+  .draw-toolbar {
+    justify-content: flex-start;
+    padding: 6px 12px;
+  }
+}
+
+/* 3. Phone Portrait (<= 639px): Ultra-clean single-row chrome + iOS Bottom Sheet for Makna */
+@media (max-width: 639px) {
+  :root {
+    --topbar-h: 50px;
+    --audiobar-h: 54px;
+  }
+
+  .topbar {
+    padding: calc(5px + var(--safe-top)) 10px 5px;
+    gap: 6px;
+  }
+
+  .brand-btn {
+    padding: 4px 8px 4px 5px;
+    max-width: 158px;
+    gap: 6px;
+  }
+
+  .brand-emblem {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+
+  .surah-picker-title {
+    font-size: 0.78rem;
+    max-width: 98px;
+  }
+
+  .surah-picker-sub {
+    font-size: 0.63rem;
+    max-width: 98px;
+  }
+
+  .seg-btn {
+    padding: 6px 9px;
+    font-size: 0.74rem;
+  }
+
+  .seg-btn .btn-long-label {
+    display: none;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mushaf-viewport {
+    padding: 8px 6px 18px;
+  }
+
+  .mushaf-status-strip {
+    margin-bottom: 6px;
+    font-size: 0.67rem;
+  }
+
+  .haf-page-sheet {
+    padding: 5px;
+    border-radius: 12px;
+  }
+
+  .haf-outer-border {
+    border-radius: 9px;
+    padding: 2px;
+  }
+
+  .haf-inner-border {
+    border-radius: 7px;
+  }
+
+  .haf-running-header {
+    padding: 4px 12px;
+  }
+
+  .haf-running-header span {
+    font-size: 0.84rem;
+  }
+
+  .mushaf-stage {
+    min-height: 460px;
+  }
+
+  .mushaf-lines-stage {
+    min-height: 460px;
+    padding: 8px 9px;
+    font-size: clamp(15px, calc(5.2vw * var(--madinah-scale)), calc(24px * var(--madinah-scale)));
+  }
+
+  .mushaf-lines-stage--opening {
+    min-height: 420px;
+    padding: 14px 12px;
+    font-size: clamp(18px, calc(5.8vw * var(--madinah-scale)), calc(28px * var(--madinah-scale)));
+  }
+
+  .mushaf-line-row {
+    min-height: 30px;
+  }
+
+  .haf-surah-banner {
+    height: 36px;
+  }
+
+  .haf-surah-center-outer {
+    min-width: 52%;
+  }
+
+  .haf-bottom-page-bar {
+    padding: 5px 8px;
+  }
+
+  .page-nav-btn span {
+    display: none;
+  }
+
+  .page-nav-btn {
+    padding: 6px 10px;
+  }
+
+  /* iOS-style Bottom Sheet for Makna on Phone Portrait */
+  .meaning-panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100% !important;
+    max-height: 74dvh;
+    border-left: none;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 20px 20px 0 0;
+    padding-top: 0;
+    transform: translateY(0);
+  }
+
+  .meaning-panel.collapsed {
+    width: 100% !important;
+    transform: translateY(105%);
+  }
+
+  .sheet-handle {
+    display: block;
+  }
+
+  /* Compact single-row Audio Bar on Phone */
+  .audio-bar {
+    padding: 6px 10px calc(6px + var(--safe-bottom));
+    gap: 8px;
+  }
+
+  .play-main-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .audio-options {
+    display: none;
+  }
+
+  .audio-more-btn {
+    display: inline-flex;
+  }
+}
+
+/* 4. Phone Landscape & Short-Height Viewports (e.g. 844x390, 667x375) */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --topbar-h: 42px;
+    --audiobar-h: 44px;
+  }
+
+  .topbar {
+    padding: 4px 12px;
+    gap: 6px;
+  }
+
+  .brand-btn {
+    min-height: 32px;
+    padding: 2px 8px 2px 4px;
+  }
+
+  .brand-emblem {
+    width: 24px;
+    height: 24px;
+  }
+
+  .surah-picker-sub {
+    display: none;
+  }
+
+  .seg-btn {
+    padding: 4px 9px;
+    font-size: 0.72rem;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .draw-toolbar {
+    padding: 4px 12px;
+    justify-content: flex-start;
+  }
+
+  .mushaf-viewport {
+    padding: 8px 14px 16px;
+  }
+
+  .madinah-book-wrap {
+    max-width: 600px;
+  }
+
+  .mushaf-status-strip {
+    margin-bottom: 4px;
+  }
+
+  .mushaf-stage {
+    min-height: 380px;
+  }
+
+  .mushaf-lines-stage {
+    min-height: 380px;
+    padding: 10px 18px;
+    font-size: clamp(19px, calc(3.1vw * var(--madinah-scale)), calc(27px * var(--madinah-scale)));
+  }
+
+  .audio-bar {
+    padding: 4px 12px;
+  }
+
+  .play-main-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Keep Makna as a clean right side-drawer in Phone Landscape (never a cramped bottom sheet!) */
+  .meaning-panel {
+    top: 0;
+    left: auto;
+    right: 0;
+    bottom: 0;
+    width: min(340px, 52vw) !important;
+    max-height: 100dvh;
+    border-radius: 0;
+    border-top: none;
+    border-left: 1px solid var(--border);
+    transform: translateX(0);
+  }
+
+  .meaning-panel.collapsed {
+    transform: translateX(105%);
+  }
+
+  .sheet-handle {
+    display: none;
+  }
+}
+
+/* 5. Large Desktop Screens (>= 1440px): Extra comfortable Mushaf + Makna spacing */
+@media (min-width: 1440px) {
+  .madinah-book-wrap {
+    max-width: 720px;
+  }
+
+  .meaning-panel {
+    width: 400px;
+  }
+}

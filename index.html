@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mushaf Al-Qalam — Mushaf Madinah 604 Halaman (Tulis, Audio & Makna)</title>
+  <meta name="description" content="Aplikasi Mushaf Madinah 15 baris (604 halaman QCF V2) yang dapat ditulis & dijiplak langsung dengan jari atau Apple Pencil, dilengkapi audio murottal dan makna kata & kalimat." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#4A1D24" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234A1D24'/%3E%3Cpath d='M16 20c6 0 11 2 16 6 5-4 10-6 16-6v24c-6 0-11 2-16 6-5-4-10-6-16-6V20z' fill='none' stroke='%23e5c579' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cline x1='32' y1='26' x2='32' y2='50' stroke='%23e5c579' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Single-Row Responsive Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="surahPickerBtn" class="brand-btn" aria-label="Pilih Surah, Juz, atau Halaman Mushaf Madinah">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+          </span>
+          <span class="surah-picker-text">
+            <span id="surahPickerTitle" class="surah-picker-title">Al-Fatihah · Hal. 1</span>
+            <span id="surahPickerSub" class="surah-picker-sub">Mushaf Madinah · Juz 1</span>
+          </span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <!-- Primary Action: Baca vs Tulis Mushaf -->
+        <div class="segmented" role="group" aria-label="Mode Interaksi">
+          <button id="modeReadBtn" class="seg-btn active" title="Mode Baca & Ketuk Makna">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Baca<span class="btn-long-label"> &amp; Makna</span></span>
+          </button>
+          <button id="modeDrawBtn" class="seg-btn mode-draw" title="Tulis & Jiplak di atas Mushaf dengan Jari atau Apple Pencil">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+            <span>Tulis<span class="btn-long-label"> Mushaf</span></span>
+          </button>
+        </div>
+
+        <!-- Tablet-Landscape-ONLY 2 Halaman / 1 Halaman Switcher -->
+        <div id="spreadToggleWrap" class="segmented spread-toggle-wrap" role="group" aria-label="Mode Halaman Tablet Horizontal">
+          <button id="spreadTwoBtn" class="seg-btn active" title="Tampilkan 2 halaman Mushaf berdampingan (khusus Tablet Horizontal)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h8a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-8a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h8z"/></svg>
+            <span>2 Hal</span>
+          </button>
+          <button id="spreadOneBtn" class="seg-btn" title="Tampilkan 1 halaman Mushaf">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/></svg>
+            <span>1 Hal</span>
+          </button>
+        </div>
+
+        <!-- Desktop/Tablet-Landscape View Layout Switcher -->
+        <div class="segmented desktop-view-switcher" role="group" aria-label="Tata Letak">
+          <button id="viewMushafBtn" class="seg-btn active">Mushaf Madinah</button>
+          <button id="viewPerkataBtn" class="seg-btn">Per-Kata</button>
+          <button id="viewTerjemahBtn" class="seg-btn">Ayat &amp; Makna</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="desktop-display-tools">
+          <button id="fontDecBtn" class="icon-btn" title="Perkecil huruf Arab" aria-label="Perkecil huruf">
+            <span style="font-weight:700;font-size:0.78rem;">A-</span>
+          </button>
+          <button id="fontIncBtn" class="icon-btn" title="Perbesar huruf Arab" aria-label="Perbesar huruf">
+            <span style="font-weight:700;font-size:0.86rem;">A+</span>
+          </button>
+          <button id="themeBtn" class="icon-btn" title="Ganti tema kertas (Mushaf / Cerah / Malam)" aria-label="Ganti tema">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+
+        <!-- Mobile/Tablet Compact Display Settings Popover Trigger -->
+        <button id="settingsPopoverBtn" class="icon-btn compact-only-btn" title="Pengaturan Tampilan (Mode, Huruf, Tema)" aria-label="Pengaturan tampilan">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <button id="toggleMeaningBtn" class="icon-btn" title="Tampilkan / Sembunyikan Panel Makna Kalimat" aria-label="Panel Makna">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Compact Display Settings Popover (Phone & Tablet Portrait) -->
+    <div id="settingsPopover" class="popover-panel" role="dialog" aria-label="Pengaturan Tampilan">
+      <div class="popover-row popover-spread-row">
+        <span class="popover-label">Halaman Mushaf (Tablet Horizontal)</span>
+        <div class="popover-inline">
+          <button class="popover-choice active" data-pop-spread="two">2 Halaman</button>
+          <button class="popover-choice" data-pop-spread="one">1 Halaman</button>
+        </div>
+      </div>
+      <div class="popover-row">
+        <span class="popover-label">Tampilan Halaman</span>
+        <div class="popover-inline">
+          <button class="popover-choice active" data-pop-view="mushaf">Mushaf</button>
+          <button class="popover-choice" data-pop-view="perkata">Per-Kata</button>
+          <button class="popover-choice" data-pop-view="terjemah">Ayat &amp; Makna</button>
+        </div>
+      </div>
+      <div class="popover-row">
+        <span class="popover-label">Tema Kertas</span>
+        <div class="popover-inline">
+          <button class="popover-choice active" data-pop-theme="parchment">Mushaf</button>
+          <button class="popover-choice" data-pop-theme="clean">Cerah</button>
+          <button class="popover-choice" data-pop-theme="night">Malam</button>
+        </div>
+      </div>
+      <div class="popover-row">
+        <span class="popover-label">Ukuran Huruf Arab</span>
+        <div class="popover-inline">
+          <button id="popFontDecBtn" class="popover-choice">A- Perkecil</button>
+          <button id="popFontIncBtn" class="popover-choice">A+ Perbesar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single-Row Horizontally-Scrollable Drawing / Apple Pencil Toolbar -->
+    <section id="drawToolbar" class="draw-toolbar collapsed" aria-label="Alat Tulis Mushaf">
+      <div class="tool-group">
+        <button id="toolPenBtn" class="tool-btn active" title="Pena Halus">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          <span>Pena</span>
+        </button>
+        <button id="toolCalligraphyBtn" class="tool-btn" title="Pena Kaligrafi (Responsif Tekanan Apple Pencil)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>
+          <span>Kaligrafi</span>
+        </button>
+        <button id="toolHighlighterBtn" class="tool-btn" title="Stabilo Tajwid">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+          <span>Stabilo</span>
+        </button>
+        <button id="toolEraserBtn" class="tool-btn" title="Penghapus Coretan">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/></svg>
+          <span>Hapus</span>
+        </button>
+      </div>
+
+      <div id="swatchContainer" class="tool-group" aria-label="Warna Tinta"></div>
+
+      <div class="tool-group">
+        <label class="size-slider-wrap" title="Ketebalan Goresan">
+          <span class="size-dot-preview"><span id="sizeDotPreview" style="width:6px;height:6px;"></span></span>
+          <input id="strokeSizeSlider" type="range" min="1.5" max="9" step="0.5" value="3.2" aria-label="Ketebalan goresan" />
+        </label>
+        <label class="size-slider-wrap" title="Kecerahan teks ayat untuk menjiplak (0% imla, 22% jiplak, 100% terang)" style="margin-left:6px;">
+          <span>Ayat <strong id="traceOpacityVal">22%</strong></span>
+          <input id="traceOpacitySlider" type="range" min="0" max="100" step="2" value="22" aria-label="Kecerahan ayat untuk jiplak" />
+        </label>
+      </div>
+
+      <div class="tool-group">
+        <button id="pencilOnlyBtn" class="pencil-pill" title="Aktifkan Palm Rejection agar hanya Apple Pencil yang menulis">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Apple Pencil</span>
+        </button>
+      </div>
+
+      <div class="tool-group">
+        <button id="undoBtn" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="redoBtn" class="icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        </button>
+        <button id="toggleStrokesBtn" class="icon-btn" title="Sembunyikan / Tampilkan Coretan" aria-label="Sembunyikan coretan">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button id="clearStrokesBtn" class="icon-btn" title="Bersihkan semua coretan halaman ini" aria-label="Bersihkan coretan">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+        <button id="exportPngBtn" class="icon-btn" title="Unduh coretan halaman ini sebagai PNG" aria-label="Unduh PNG">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <main id="mushafViewport" class="mushaf-viewport">
+        <div class="madinah-book-wrap">
+          <div class="mushaf-status-strip">
+            <span id="pointerStatusChip" class="status-chip">Ketuk kata untuk makna · Apple Pencil siap menulis langsung</span>
+            <span id="strokeCountChip">0 coretan</span>
+          </div>
+
+          <section id="madinahPageSheet" class="haf-page-sheet" aria-label="Halaman Mushaf Madinah">
+            <div class="haf-spread-grid">
+              <!-- Primary / Right Page (Odd Page in 2-Page Spread) -->
+              <div class="haf-page-pane haf-page-pane--right">
+                <div class="haf-outer-border">
+                  <div class="haf-inner-border">
+                    <span class="haf-corner tr" aria-hidden="true">✦</span>
+                    <span class="haf-corner tl" aria-hidden="true">✦</span>
+                    <span class="haf-corner br" aria-hidden="true">✦</span>
+                    <span class="haf-corner bl" aria-hidden="true">✦</span>
+
+                    <div class="haf-running-header">
+                      <span id="madinahHeaderSurah">سُورَةُ الفاتحة</span>
+                      <span id="madinahHeaderJuz">الجزء الأول</span>
+                    </div>
+
+                    <div id="mushafStage" class="mushaf-stage">
+                      <div id="mushafContent" class="mushaf-content"></div>
+                      <canvas id="annotationCanvas" class="annotation-canvas" aria-label="Kanvas tulisan di atas Mushaf Madinah"></canvas>
+                    </div>
+
+                    <div class="haf-bottom-page-bar">
+                      <span class="spread-left-spacer" aria-hidden="true"></span>
+                      <button id="nextPageBtn" class="page-nav-btn" title="Halaman Berikutnya (Buka ke kiri)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                        <span>Berikutnya</span>
+                      </button>
+
+                      <button id="pageNumberMedallion" class="haf-page-pill" title="Lompat halaman (1–604)">
+                        <span class="orn" aria-hidden="true">❖</span>
+                        <span id="pageNumArabic" class="ar-num">١</span>
+                        <span id="pageNumLatin" class="lat-num">1 / 604</span>
+                        <span class="orn" aria-hidden="true">❖</span>
+                      </button>
+
+                      <button id="prevPageBtn" class="page-nav-btn" title="Halaman Sebelumnya (Kembali ke kanan)">
+                        <span>Sebelumnya</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Authentic Center Book Spine Crease (Tablet Landscape 2-Page Spread ONLY) -->
+              <div class="haf-spine-divider" aria-hidden="true"></div>
+
+              <!-- Secondary / Left Page (Even Page in 2-Page Spread, Tablet Landscape ONLY) -->
+              <div id="leftPagePane" class="haf-page-pane haf-page-pane--left">
+                <div class="haf-outer-border">
+                  <div class="haf-inner-border">
+                    <span class="haf-corner tr" aria-hidden="true">✦</span>
+                    <span class="haf-corner tl" aria-hidden="true">✦</span>
+                    <span class="haf-corner br" aria-hidden="true">✦</span>
+                    <span class="haf-corner bl" aria-hidden="true">✦</span>
+
+                    <div class="haf-running-header">
+                      <span id="madinahHeaderJuzLeft">الجزء الأول</span>
+                      <span id="madinahHeaderSurahLeft">سُورَةُ البقرة</span>
+                    </div>
+
+                    <div id="mushafStageLeft" class="mushaf-stage">
+                      <div id="mushafContentLeft" class="mushaf-content"></div>
+                      <canvas id="annotationCanvasLeft" class="annotation-canvas" aria-label="Kanvas tulisan halaman kiri Mushaf Madinah"></canvas>
+                    </div>
+
+                    <div class="haf-bottom-page-bar">
+                      <button id="nextSpreadBtn" class="page-nav-btn" title="2 Halaman Berikutnya (Buka ke kiri)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                        <span>Berikutnya</span>
+                      </button>
+
+                      <button id="pageNumberMedallionLeft" class="haf-page-pill" title="Lompat halaman (1–604)">
+                        <span class="orn" aria-hidden="true">❖</span>
+                        <span id="pageNumArabicLeft" class="ar-num">٢</span>
+                        <span id="pageNumLatinLeft" class="lat-num">2 / 604</span>
+                        <span class="orn" aria-hidden="true">❖</span>
+                      </button>
+
+                      <span style="width:74px;" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Backdrop for Makna overlay on Phone & Tablet Portrait -->
+      <div id="meaningBackdrop" class="meaning-backdrop"></div>
+
+      <!-- Makna Kalimat & Per-Kata Inspector (Side Panel / Drawer / Mobile Bottom Sheet) -->
+      <aside id="meaningPanel" class="meaning-panel collapsed" aria-label="Makna Kata dan Kalimat">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>Makna Kata &amp; Kalimat</span>
+          </h2>
+          <button id="closeMeaningBtn" class="icon-btn" title="Tutup Panel" aria-label="Tutup panel makna">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="meaningPanelBody" class="panel-body"></div>
+      </aside>
+    </div>
+
+    <!-- Single-Row Responsive Bottom Audio Bar -->
+    <footer class="audio-bar" aria-label="Pemutar Audio Murottal">
+      <div class="audio-controls">
+        <button id="prevAyahBtn" class="icon-btn" title="Ayat Sebelumnya" aria-label="Ayat sebelumnya">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button id="playPauseBtn" class="play-main-btn" title="Putar / Jeda Murottal (Spasi)" aria-label="Putar murottal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+        </button>
+        <button id="nextAyahBtn" class="icon-btn" title="Ayat Berikutnya" aria-label="Ayat berikutnya">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
+      </div>
+
+      <div class="audio-progress-wrap">
+        <div class="audio-meta-row">
+          <span id="audioAyahLabel">Hal. 1 · Al-Fatihah Ayat 1</span>
+          <span id="audioTimeLabel">0:00 / 0:00</span>
+        </div>
+        <div id="audioTrack" class="audio-track" role="slider" aria-label="Progres audio">
+          <div id="audioTrackFill" class="audio-track-fill"></div>
+        </div>
+      </div>
+
+      <div class="audio-options">
+        <select id="qariSelect" class="compact-select" aria-label="Pilih Qari"></select>
+        <button id="speedBtn" class="chip-toggle" title="Kecepatan Bacaan">1x</button>
+        <button id="repeatBtn" class="chip-toggle" title="Mode Pengulangan Tahfidz">Lanjut</button>
+      </div>
+
+      <!-- Mobile Audio Settings Trigger -->
+      <button id="audioPopoverBtn" class="icon-btn audio-more-btn" title="Pengaturan Qari, Kecepatan & Ulang" aria-label="Pengaturan audio">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      </button>
+    </footer>
+
+    <!-- Mobile Audio Popover (Qari, Speed, Repeat) -->
+    <div id="audioPopover" class="popover-panel audio-popover" role="dialog" aria-label="Pengaturan Audio">
+      <div class="popover-row">
+        <span class="popover-label">Pilih Qari</span>
+        <select id="mobileQariSelect" class="compact-select" style="max-width:100%;width:100%;" aria-label="Pilih Qari"></select>
+      </div>
+      <div class="popover-row">
+        <span class="popover-label">Kecepatan &amp; Pengulangan</span>
+        <div class="popover-inline">
+          <button id="mobileSpeedBtn" class="popover-choice">Kecepatan: 1x</button>
+          <button id="mobileRepeatBtn" class="popover-choice">Ulang: Lanjut</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Drawer: 114 Surah / 30 Juz / 604 Halaman -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <nav id="surahDrawer" class="surah-drawer" aria-label="Navigasi Mushaf Madinah">
+    <div class="panel-header">
+      <h2 class="panel-title">Navigasi Mushaf Madinah</h2>
+      <button id="closeDrawerBtn" class="icon-btn" aria-label="Tutup navigasi">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-tabs" role="tablist">
+      <button id="tabSurahBtn" class="drawer-tab active" role="tab">114 Surah</button>
+      <button id="tabJuzBtn" class="drawer-tab" role="tab">30 Juz</button>
+      <button id="tabPageBtn" class="drawer-tab" role="tab">604 Hal.</button>
+    </div>
+    <div id="drawerSearchWrap" class="drawer-search-wrap">
+      <input id="surahSearchInput" class="drawer-search" type="search" placeholder="Cari surah atau nomor halaman (contoh: Al-Mulk, 604)..." />
+    </div>
+    <div id="surahList" class="surah-list"></div>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

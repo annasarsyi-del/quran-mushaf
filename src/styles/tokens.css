@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Mushaf Al-Qalam — Design Tokens, Fonts & Themes
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/amiri-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/amiri-bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Amiri Quran';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/amiri-quran.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'SurahNames';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/surah-names.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'KFGQPC Madinah';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/UthmanicHafs1Ver18.woff2') format('woff2');
+}
+
+:root {
+  --bg-app: #EAE0D0;
+  --bg-surface: #F7F2EC;
+  --bg-mushaf: #F6F1E7;
+  --bg-mushaf-pill: #FAF6EB;
+  --bg-panel: #F7F2EC;
+  --bg-elevated: #FFFFFF;
+  --ink-primary: #2D1A1F;
+  --ink-arabic: #241C15;
+  --ink-secondary: #5C4B42;
+  --ink-muted: #847467;
+  --accent: #4A1D24;
+  --accent-hover: #38141A;
+  --accent-contrast: #FAF6EB;
+  --accent-soft: rgba(74, 29, 36, 0.1);
+  --gold: #A98847;
+  --gold-dark: #8F6A32;
+  --gold-soft: rgba(169, 136, 71, 0.16);
+  --frame-border: #D8CBB8;
+  --corner-ornament: #B8A282;
+  --border: rgba(154, 128, 96, 0.26);
+  --border-strong: rgba(154, 128, 96, 0.44);
+  --shadow-sm: 0 2px 8px rgba(45, 26, 31, 0.06);
+  --shadow-md: 0 12px 34px rgba(45, 26, 31, 0.1);
+  --shadow-lg: 0 18px 48px rgba(45, 26, 31, 0.18);
+  --word-hover: rgba(178, 137, 56, 0.22);
+  --word-active: rgba(74, 29, 36, 0.14);
+  --ayah-playing: rgba(181, 141, 61, 0.22);
+  --madinah-scale: 1;
+  --trace-opacity: 0.22;
+  --topbar-h: 54px;
+  --audiobar-h: 58px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-arabic: 'Amiri', 'Traditional Arabic', 'Geeza Pro', serif;
+  --font-quran-fallback: 'Amiri Quran', 'KFGQPC Madinah', 'Amiri', serif;
+}
+
+[data-theme="clean"] {
+  --bg-app: #EFECE6;
+  --bg-surface: #FFFFFF;
+  --bg-mushaf: #FAF6EB;
+  --bg-mushaf-pill: #FFFFFF;
+  --bg-panel: #FAFAFA;
+  --bg-elevated: #FFFFFF;
+  --ink-primary: #1F1B18;
+  --ink-arabic: #1B1510;
+  --ink-secondary: #564D45;
+  --ink-muted: #7D7369;
+  --accent: #14493F;
+  --accent-hover: #0E3830;
+  --accent-contrast: #FAF6EB;
+  --accent-soft: rgba(20, 73, 63, 0.1);
+  --frame-border: #D4C8B4;
+  --corner-ornament: #A98E68;
+}
+
+[data-theme="night"] {
+  --bg-app: #0F1116;
+  --bg-surface: #16181D;
+  --bg-mushaf: #16181D;
+  --bg-mushaf-pill: #1D2027;
+  --bg-panel: #16181D;
+  --bg-elevated: #1E2129;
+  --ink-primary: #F3EFE6;
+  --ink-arabic: #F0ECE1;
+  --ink-secondary: #B9B2A3;
+  --ink-muted: #888276;
+  --accent: #D4B475;
+  --accent-hover: #E0C489;
+  --accent-contrast: #16181D;
+  --accent-soft: rgba(212, 180, 117, 0.16);
+  --gold: #D4B475;
+  --gold-dark: #C6A769;
+  --gold-soft: rgba(212, 180, 117, 0.18);
+  --frame-border: #343944;
+  --corner-ornament: rgba(198, 167, 105, 0.8);
+  --border: rgba(240, 236, 225, 0.12);
+  --border-strong: rgba(240, 236, 225, 0.22);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.6);
+  --word-hover: rgba(212, 180, 117, 0.2);
+  --word-active: rgba(212, 180, 117, 0.24);
+  --ayah-playing: rgba(212, 180, 117, 0.2);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-app);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button, select, input, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+.font-surah-name {
+  font-family: 'SurahNames';
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-weight: 400;
+  font-style: normal;
+  font-synthesis: none;
+  font-feature-settings: "liga" 1, "clig" 1, "calt" 1;
+  font-variant-ligatures: common-ligatures contextual;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

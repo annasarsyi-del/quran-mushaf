@@ -1,0 +1,17 @@
+{
+  "name": "Mushaf Al-Qalam — Al-Qur'an Digital Interaktif",
+  "short_name": "Mushaf Al-Qalam",
+  "description": "Mushaf Al-Qur'an digital yang bisa ditulis langsung dengan jari atau Apple Pencil, dilengkapi audio murottal dan makna kata & kalimat.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f0e2",
+  "theme_color": "#14453d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2314453d'/%3E%3Crect x='14' y='14' width='164' height='164' rx='30' fill='none' stroke='%23d4af5a' stroke-width='4'/%3E%3Ctext x='96' y='118' text-anchor='middle' font-size='84' fill='%23f6f0e2' font-family='serif'%3E%D9%82%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
