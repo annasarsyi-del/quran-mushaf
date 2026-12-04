@@ -159,6 +159,16 @@ export class MushafCanvasEngine {
     });
   }
 
+  setStrokes(strokes, saveLocal = true) {
+    if (!Array.isArray(strokes)) return;
+    this.strokes = strokes;
+    this.redoStack = [];
+    this.activeStroke = null;
+    if (saveLocal) this.save();
+    this.render();
+    this._notifyHistory();
+  }
+
   save() {
     try {
       localStorage.setItem(STORAGE_PREFIX + this.storageKey, JSON.stringify(this.strokes));

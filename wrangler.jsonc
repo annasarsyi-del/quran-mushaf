@@ -1,11 +1,23 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "quran-mushaf",
-  "compatibility_date": "2026-12-01",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-04",
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
   },
   "assets": {
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "quran-mushaf-db",
+      "database_id": "0931decb-dea0-420b-bfe8-6e421359a60a"
+    }
+  ]
 }

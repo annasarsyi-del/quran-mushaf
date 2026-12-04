@@ -87,6 +87,17 @@
         <button id="toggleMeaningBtn" class="icon-btn" title="Tampilkan / Sembunyikan Panel Makna Kalimat" aria-label="Panel Makna">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
         </button>
+
+        <button id="authAccountBtn" class="auth-account-btn" title="Masuk dengan Google untuk simpan tulisan ke cloud" aria-label="Akun Google">
+          <svg class="google-g-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span id="authAccountLabel" class="auth-account-label">Masuk</span>
+          <img id="authAccountAvatar" class="auth-account-avatar" alt="Foto profil Google" />
+        </button>
       </div>
     </header>
 
@@ -129,6 +140,12 @@
           <button id="popExitWriteBtn" class="popover-choice">Mode Baca</button>
         </div>
       </div>
+      <div class="popover-row">
+        <span class="popover-label">Akun &amp; Cloud</span>
+        <div class="popover-inline">
+          <button id="popAccountBtn" class="popover-choice">Masuk Google</button>
+        </div>
+      </div>
     </div>
 
     <!-- Floating Compact Icon Dock (Shown in Write Focus Mode) -->
@@ -143,10 +160,14 @@
       <button id="dockUndoBtn" class="dock-icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
       </button>
+      <button id="dockSaveBtn" class="dock-icon-btn dock-save-btn" title="Simpan perubahan (Ctrl+S)" aria-label="Simpan perubahan">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span id="dockUnsavedDot" class="dock-unsaved-dot" aria-hidden="true"></span>
+      </button>
       <button id="dockAudioToggleBtn" class="dock-icon-btn" title="Tampilkan / Sembunyikan Pemutar Audio" aria-label="Pemutar audio" aria-expanded="false">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       </button>
-      <button id="dockMoreMenuBtn" class="dock-icon-btn" title="Menu Lainnya (Tampilan, Tema, Huruf, Makna)" aria-label="Menu lainnya" aria-expanded="false">
+      <button id="dockMoreMenuBtn" class="dock-icon-btn" title="Menu Lainnya (Tampilan, Tema, Huruf, Makna, Akun)" aria-label="Menu lainnya" aria-expanded="false">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
       </button>
       <span class="dock-divider" aria-hidden="true"></span>
@@ -208,6 +229,10 @@
         </button>
         <button id="clearStrokesBtn" class="icon-btn" title="Bersihkan semua coretan halaman ini" aria-label="Bersihkan coretan">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+        <button id="saveStrokesBtn" class="tool-btn save-tool-btn" title="Simpan coretan halaman ini (Ctrl+S)" aria-label="Simpan coretan">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Simpan</span>
         </button>
         <button id="exportPngBtn" class="icon-btn" title="Unduh coretan halaman ini sebagai PNG" aria-label="Unduh PNG">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -412,6 +437,18 @@
     </div>
     <div id="surahList" class="surah-list"></div>
   </nav>
+
+  <!-- Google Account & Cloud Sync Modal -->
+  <div id="authModalBackdrop" class="auth-modal-backdrop"></div>
+  <div id="authModal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="auth-modal-header">
+      <h2 id="authModalTitle" class="panel-title">Akun &amp; Simpan Cloud</h2>
+      <button id="closeAuthModalBtn" class="icon-btn" aria-label="Tutup dialog akun">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="authModalBody" class="auth-modal-body"></div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

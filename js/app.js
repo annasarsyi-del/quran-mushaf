@@ -131,6 +131,11 @@ class MushafMadinahApp {
     this.zoomBaseWidth = 0;
     this.zoomBaseHeight = 0;
     this.isPinching = false;
+    this.authUser = null;
+    this.authConfigured = false;
+    this.authRedirectUri = `${window.location.origin}/api/auth/callback`;
+    this.hasUnsavedChanges = false;
+    this.isSaving = false;
 
     this._cacheDom();
     this._initEngines();
@@ -143,6 +148,7 @@ class MushafMadinahApp {
     this._applyTheme('parchment');
     this._syncInitialMeaningState();
     this._renderDrawerBody();
+    this._initAuth();
 
     ensureQcfPageFontLoaded(1);
     this.loadPage(this.currentPage);
@@ -227,12 +233,22 @@ class MushafMadinahApp {
       popFontIncBtn: document.getElementById('popFontIncBtn'),
       popMeaningBtn: document.getElementById('popMeaningBtn'),
       popExitWriteBtn: document.getElementById('popExitWriteBtn'),
+      popAccountBtn: document.getElementById('popAccountBtn'),
+
+      authAccountBtn: document.getElementById('authAccountBtn'),
+      authAccountLabel: document.getElementById('authAccountLabel'),
+      authAccountAvatar: document.getElementById('authAccountAvatar'),
+      authModalBackdrop: document.getElementById('authModalBackdrop'),
+      authModal: document.getElementById('authModal'),
+      closeAuthModalBtn: document.getElementById('closeAuthModalBtn'),
+      authModalBody: document.getElementById('authModalBody'),
 
       writeFloatingDock: document.getElementById('writeFloatingDock'),
       dockSurahBtn: document.getElementById('dockSurahBtn'),
       dockToolsToggleBtn: document.getElementById('dockToolsToggleBtn'),
       dockColorDot: document.getElementById('dockColorDot'),
       dockUndoBtn: document.getElementById('dockUndoBtn'),
+      dockSaveBtn: document.getElementById('dockSaveBtn'),
       dockAudioToggleBtn: document.getElementById('dockAudioToggleBtn'),
       dockMoreMenuBtn: document.getElementById('dockMoreMenuBtn'),
       dockExitWriteBtn: document.getElementById('dockExitWriteBtn'),
@@ -252,6 +268,7 @@ class MushafMadinahApp {
       redoBtn: document.getElementById('redoBtn'),
       toggleStrokesBtn: document.getElementById('toggleStrokesBtn'),
       clearStrokesBtn: document.getElementById('clearStrokesBtn'),
+      saveStrokesBtn: document.getElementById('saveStrokesBtn'),
       exportPngBtn: document.getElementById('exportPngBtn'),
 
       mushafViewport: document.getElementById('mushafViewport'),
@@ -346,6 +363,7 @@ class MushafMadinahApp {
         this.el.pointerStatusChip.textContent = labels[pointerType] || 'Menulis aktif';
         this.el.pointerStatusChip.classList.add('pen-live');
       } else {
+        this._setUnsavedState(true);
         this._updatePointerChipIdle();
       }
     };
@@ -611,6 +629,20 @@ class MushafMadinahApp {
     });
 
     this.el.dockUndoBtn?.addEventListener('click', () => this._performUndo());
+    this.el.dockSaveBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this._saveCurrentStrokes();
+    });
+    this.el.saveStrokesBtn?.addEventListener('click', () => this._saveCurrentStrokes());
+
+    // Account / Google Login Modal triggers
+    this.el.authAccountBtn?.addEventListener('click', () => this._openAuthModal());
+    this.el.popAccountBtn?.addEventListener('click', () => {
+      this._closeAllPopovers();
+      this._openAuthModal();
+    });
+    this.el.closeAuthModalBtn?.addEventListener('click', () => this._closeAuthModal());
+    this.el.authModalBackdrop?.addEventListener('click', () => this._closeAuthModal());
 
     this.el.dockAudioToggleBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -707,6 +739,7 @@ class MushafMadinahApp {
       if (!hasAny) return;
       this.canvasEngine.clear();
       if (this.isTwoPageActive()) this.canvasEngineLeft.clear();
+      this._setUnsavedState(true);
       this.showToast('Coretan halaman dibersihkan (klik Undo untuk kembalikan)');
     });
 
@@ -798,6 +831,9 @@ class MushafMadinahApp {
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
         this._performRedo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        this._saveCurrentStrokes();
       } else if ((e.metaKey || e.ctrlKey) && e.key === '0') {
         e.preventDefault();
         this._resetMushafZoom();
@@ -810,6 +846,7 @@ class MushafMadinahApp {
         this._stepPage(-1);
       } else if (e.key === 'Escape') {
         this._closeAllPopovers();
+        this._closeAuthModal();
         if (this.interactionMode === 'draw') this._setDrawToolbarOpen(false);
         this._toggleDrawer(false);
         if (!this._isDesktopWide()) this._setMeaningPanelOpen(false, false);
@@ -819,16 +856,26 @@ class MushafMadinahApp {
 
   _performUndo() {
     const primary = this.lastActiveCanvas || this.canvasEngine;
-    if (primary.undo()) return;
+    if (primary.undo()) {
+      this._setUnsavedState(true);
+      return;
+    }
     const other = primary === this.canvasEngine ? this.canvasEngineLeft : this.canvasEngine;
-    if (this.isTwoPageActive() && other) other.undo();
+    if (this.isTwoPageActive() && other && other.undo()) {
+      this._setUnsavedState(true);
+    }
   }
 
   _performRedo() {
     const primary = this.lastActiveCanvas || this.canvasEngine;
-    if (primary.redo()) return;
+    if (primary.redo()) {
+      this._setUnsavedState(true);
+      return;
+    }
     const other = primary === this.canvasEngine ? this.canvasEngineLeft : this.canvasEngine;
-    if (this.isTwoPageActive() && other) other.redo();
+    if (this.isTwoPageActive() && other && other.redo()) {
+      this._setUnsavedState(true);
+    }
   }
 
   _bindSwipePageFlip() {
@@ -1251,6 +1298,8 @@ class MushafMadinahApp {
     if (leftP) {
       this.canvasEngineLeft.loadPage(`p${leftP}`, 'mushaf');
     }
+    this._setUnsavedState(false);
+    this._loadCloudStrokesForCurrentPage();
     this.el.mushafViewport.scrollTop = 0;
 
     if (options.autoPlay && this.currentVerses.length) {
@@ -1754,6 +1803,238 @@ class MushafMadinahApp {
 
   _saveNotes() {
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(this.notes)); } catch {}
+  }
+
+  // =========================================================================
+  // GOOGLE AUTH & CLOUD SAVE (Cloudflare Worker + D1)
+  // =========================================================================
+  async _initAuth() {
+    const params = new URLSearchParams(window.location.search);
+    const authParam = params.get('auth');
+    if (authParam) {
+      const cleanUrl = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+      if (authParam === 'success') {
+        this.showToast('Berhasil masuk dengan akun Google');
+      } else if (authParam === 'cancelled') {
+        this.showToast('Login Google dibatalkan');
+      } else {
+        this.showToast('Gagal login Google, silakan coba lagi');
+      }
+    }
+
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      if (res.ok) {
+        const data = await res.json();
+        this.authConfigured = Boolean(data.configured);
+        this.authUser = data.user || null;
+        if (data.redirectUri) this.authRedirectUri = data.redirectUri;
+      }
+    } catch {
+      // Offline or static-only dev preview; local saving still works seamlessly
+    }
+
+    this._renderAuthUI();
+    if (this.authUser) {
+      this._loadCloudStrokesForCurrentPage();
+    }
+  }
+
+  _renderAuthUI() {
+    const btn = this.el.authAccountBtn;
+    const label = this.el.authAccountLabel;
+    const avatar = this.el.authAccountAvatar;
+    const popBtn = this.el.popAccountBtn;
+
+    if (this.authUser) {
+      btn?.classList.add('signed-in');
+      if (label) label.textContent = (this.authUser.name || this.authUser.email || 'Akun').split(' ')[0];
+      if (avatar && this.authUser.picture) {
+        avatar.src = this.authUser.picture;
+      }
+      if (btn) btn.title = `Masuk sebagai ${this.authUser.email} (klik untuk kelola)`;
+      if (popBtn) popBtn.textContent = `${this.authUser.name || this.authUser.email} ✓`;
+    } else {
+      btn?.classList.remove('signed-in');
+      if (label) label.textContent = 'Masuk';
+      if (avatar) avatar.removeAttribute('src');
+      if (btn) btn.title = 'Masuk dengan Google untuk simpan tulisan ke cloud';
+      if (popBtn) popBtn.textContent = 'Masuk Google';
+    }
+  }
+
+  _openAuthModal() {
+    this._renderAuthModalBody();
+    this.el.authModalBackdrop?.classList.add('open');
+    this.el.authModal?.classList.add('open');
+  }
+
+  _closeAuthModal() {
+    this.el.authModalBackdrop?.classList.remove('open');
+    this.el.authModal?.classList.remove('open');
+  }
+
+  _renderAuthModalBody() {
+    const body = this.el.authModalBody;
+    if (!body) return;
+
+    if (this.authUser) {
+      body.innerHTML = `
+        <div class="auth-profile-card">
+          ${this.authUser.picture ? `<img src="${escapeHtml(this.authUser.picture)}" alt="" />` : ''}
+          <div>
+            <div class="auth-profile-name">${escapeHtml(this.authUser.name || 'Pengguna Google')}</div>
+            <div class="auth-profile-email">${escapeHtml(this.authUser.email || '')}</div>
+          </div>
+        </div>
+        <span class="auth-status-badge">● Tersinkron ke akun Google</span>
+        <p style="margin:0;">Tulisan &amp; jiplakan mushaf yang Anda simpan melalui tombol <strong>Simpan</strong> akan tersimpan di akun Google Anda dan bisa dilanjutkan kapan saja dari perangkat lain.</p>
+        <div class="auth-modal-actions">
+          <button id="modalSyncNowBtn" class="btn-pill">Simpan Halaman Ini</button>
+          <button id="modalLogoutBtn" class="btn-pill secondary">Keluar</button>
+        </div>
+      `;
+
+      document.getElementById('modalSyncNowBtn')?.addEventListener('click', async () => {
+        await this._saveCurrentStrokes();
+        this._closeAuthModal();
+      });
+
+      document.getElementById('modalLogoutBtn')?.addEventListener('click', async () => {
+        try {
+          await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+        } catch {}
+        this.authUser = null;
+        this._renderAuthUI();
+        this._closeAuthModal();
+        this.showToast('Berhasil keluar dari akun Google');
+      });
+      return;
+    }
+
+    const googleIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>`;
+
+    if (this.authConfigured) {
+      body.innerHTML = `
+        <p style="margin:0;">Masuk dengan akun Google untuk menyimpan tulisan mushaf Anda ke cloud dan melanjutkannya kapan saja dari perangkat lain.</p>
+        <button id="modalGoogleSignInBtn" class="google-signin-cta">
+          ${googleIconSvg}
+          <span>Lanjutkan dengan Google</span>
+        </button>
+        <p style="margin:0;font-size:0.75rem;color:var(--ink-muted);">Tanpa login, tombol <strong>Simpan</strong> tetap menyimpan tulisan Anda di perangkat ini.</p>
+      `;
+      document.getElementById('modalGoogleSignInBtn')?.addEventListener('click', () => {
+        window.location.href = '/api/auth/google';
+      });
+    } else {
+      body.innerHTML = `
+        <p style="margin:0;">Tombol <strong>Simpan</strong> sudah aktif menyimpan tulisan Anda di perangkat ini. Untuk mengaktifkan <strong>Login Google &amp; Simpan Cloud</strong> antar perangkat, admin perlu menambahkan kredensial Google OAuth di Cloudflare Worker:</p>
+        <div class="auth-setup-box">
+          <div><strong>1.</strong> Buat OAuth 2.0 Client ID (Web) di Google Cloud Console dengan Authorized Redirect URI:</div>
+          <div class="auth-code-line">
+            <span id="redirectUriText">${escapeHtml(this.authRedirectUri)}</span>
+            <button id="copyRedirectUriBtn" class="chip-toggle" style="flex-shrink:0;">Salin</button>
+          </div>
+          <div><strong>2.</strong> Jalankan di terminal proyek:</div>
+          <div class="auth-code-line"><span>npx wrangler secret put GOOGLE_CLIENT_ID<br/>npx wrangler secret put GOOGLE_CLIENT_SECRET</span></div>
+        </div>
+      `;
+      document.getElementById('copyRedirectUriBtn')?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(this.authRedirectUri);
+          this.showToast('Redirect URI disalin');
+        } catch {
+          this.showToast('Salin URL secara manual dari kotak di atas');
+        }
+      });
+    }
+  }
+
+  _setUnsavedState(unsaved) {
+    this.hasUnsavedChanges = Boolean(unsaved);
+    this.el.dockSaveBtn?.classList.toggle('has-unsaved', this.hasUnsavedChanges);
+  }
+
+  async _saveCurrentStrokes() {
+    if (this.isSaving) return;
+    this.isSaving = true;
+
+    try {
+      const targets = [this.canvasEngine];
+      if (this.isTwoPageActive() && this.canvasEngineLeft) {
+        targets.push(this.canvasEngineLeft);
+      }
+
+      for (const c of targets) {
+        c.save();
+      }
+
+      const pageLabel = this.isTwoPageActive() && this.leftPage
+        ? `Hal. ${this.rightPage}–${this.leftPage}`
+        : `Hal. ${this.currentPage}`;
+
+      if (this.authUser) {
+        let allSynced = true;
+        for (const c of targets) {
+          const res = await fetch('/api/strokes', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              storageKey: c.storageKey,
+              strokes: c.strokes
+            })
+          });
+          if (!res.ok) allSynced = false;
+        }
+        if (allSynced) {
+          this._setUnsavedState(false);
+          this._flashSaveSuccess();
+          this.showToast(`Tersimpan ke akun Google (${pageLabel})`);
+        } else {
+          this.showToast(`Tersimpan lokal (${pageLabel}) · sinkron cloud gagal`);
+        }
+      } else {
+        this._setUnsavedState(false);
+        this._flashSaveSuccess();
+        this.showToast(`Tersimpan di perangkat (${pageLabel})`);
+      }
+    } catch {
+      this.showToast('Tersimpan di perangkat (offline)');
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  _flashSaveSuccess() {
+    this.el.dockSaveBtn?.classList.add('saved-flash');
+    setTimeout(() => this.el.dockSaveBtn?.classList.remove('saved-flash'), 1100);
+  }
+
+  async _loadCloudStrokesForCurrentPage() {
+    if (!this.authUser) return;
+    const targets = [this.canvasEngine];
+    if (this.isTwoPageActive() && this.canvasEngineLeft) {
+      targets.push(this.canvasEngineLeft);
+    }
+
+    for (const c of targets) {
+      const expectedKey = c.storageKey;
+      try {
+        const res = await fetch(`/api/strokes?key=${encodeURIComponent(expectedKey)}`, {
+          credentials: 'same-origin'
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (c.storageKey !== expectedKey) continue;
+        if (Array.isArray(data.strokes)) {
+          c.setStrokes(data.strokes, true);
+        }
+      } catch {
+        // Keep local strokes if network fails
+      }
+    }
   }
 
   showToast(message) {
