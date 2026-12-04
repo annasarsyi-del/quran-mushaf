@@ -127,11 +127,16 @@ class MushafMadinahApp {
     this.notes = this._loadNotes();
     this.toastTimer = null;
     this.resizeTimer = null;
+    this.mushafZoom = 1;
+    this.zoomBaseWidth = 0;
+    this.zoomBaseHeight = 0;
+    this.isPinching = false;
 
     this._cacheDom();
     this._initEngines();
     this._bindUI();
     this._bindSwipePageFlip();
+    this._bindPinchZoom();
     this._renderSwatches();
     this._syncSpreadClasses();
     this._syncSpreadButtons();
@@ -250,7 +255,10 @@ class MushafMadinahApp {
       exportPngBtn: document.getElementById('exportPngBtn'),
 
       mushafViewport: document.getElementById('mushafViewport'),
+      mushafZoomSizer: document.getElementById('mushafZoomSizer'),
       madinahPageSheet: document.getElementById('madinahPageSheet'),
+      zoomResetBtn: document.getElementById('zoomResetBtn'),
+      zoomResetLabel: document.getElementById('zoomResetLabel'),
       madinahHeaderSurah: document.getElementById('madinahHeaderSurah'),
       madinahHeaderJuz: document.getElementById('madinahHeaderJuz'),
       mushafStage: document.getElementById('mushafStage'),
@@ -790,6 +798,9 @@ class MushafMadinahApp {
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
         this._performRedo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key === '0') {
+        e.preventDefault();
+        this._resetMushafZoom();
       } else if (e.code === 'Space') {
         e.preventDefault();
         this.audioEngine.togglePlay();
@@ -826,7 +837,7 @@ class MushafMadinahApp {
     let tracking = false;
 
     this.el.mushafViewport.addEventListener('touchstart', (e) => {
-      if (this.interactionMode === 'draw' || e.touches.length !== 1) return;
+      if (this.interactionMode === 'draw' || this.isPinching || this.mushafZoom > 1.02 || e.touches.length !== 1) return;
       const t = e.touches[0];
       if (t.touchType === 'stylus') return;
       startX = t.clientX;
@@ -835,7 +846,7 @@ class MushafMadinahApp {
     }, { passive: true });
 
     this.el.mushafViewport.addEventListener('touchend', (e) => {
-      if (!tracking || this.interactionMode === 'draw') return;
+      if (!tracking || this.interactionMode === 'draw' || this.isPinching || this.mushafZoom > 1.02) return;
       tracking = false;
       const t = e.changedTouches[0];
       if (!t) return;
@@ -846,6 +857,170 @@ class MushafMadinahApp {
         else this._stepPage(-1);
       }
     }, { passive: true });
+  }
+
+  _bindPinchZoom() {
+    const vp = this.el.mushafViewport;
+    const sizer = this.el.mushafZoomSizer;
+    if (!vp || !sizer) return;
+
+    let startDist = 0;
+    let startZoom = 1;
+    let anchorX = 0;
+    let anchorY = 0;
+    let pinchReleaseTimer = null;
+
+    const getTouchMetrics = (touches) => {
+      const t0 = touches[0];
+      const t1 = touches[1];
+      const dx = t1.clientX - t0.clientX;
+      const dy = t1.clientY - t0.clientY;
+      return {
+        dist: Math.max(1, Math.hypot(dx, dy)),
+        midX: (t0.clientX + t1.clientX) / 2,
+        midY: (t0.clientY + t1.clientY) / 2
+      };
+    };
+
+    vp.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        clearTimeout(pinchReleaseTimer);
+        this.isPinching = true;
+        this._forEachCanvas((c) => c.setPinching(true));
+        e.preventDefault();
+
+        const { dist, midX, midY } = getTouchMetrics(e.touches);
+        startDist = dist;
+        startZoom = this.mushafZoom;
+
+        if (startZoom <= 1.001) {
+          this.zoomBaseWidth = this.el.madinahPageSheet.offsetWidth;
+          this.zoomBaseHeight = this.el.madinahPageSheet.offsetHeight;
+        }
+        const sizerRect = sizer.getBoundingClientRect();
+        anchorX = (midX - sizerRect.left) / startZoom;
+        anchorY = (midY - sizerRect.top) / startZoom;
+      }
+    }, { capture: true, passive: false });
+
+    vp.addEventListener('touchmove', (e) => {
+      if (!this.isPinching || e.touches.length !== 2) return;
+      e.preventDefault();
+
+      const { dist, midX, midY } = getTouchMetrics(e.touches);
+      const nextZoom = Math.max(1, Math.min(3.5, startZoom * (dist / startDist)));
+      this._setMushafZoom(nextZoom);
+
+      const newSizerRect = sizer.getBoundingClientRect();
+      const currentScreenX = newSizerRect.left + anchorX * nextZoom;
+      const currentScreenY = newSizerRect.top + anchorY * nextZoom;
+      vp.scrollLeft += (currentScreenX - midX);
+      vp.scrollTop += (currentScreenY - midY);
+    }, { capture: true, passive: false });
+
+    const onPinchEnd = (e) => {
+      if (!this.isPinching) return;
+      if (e.touches.length === 2) {
+        const { dist, midX, midY } = getTouchMetrics(e.touches);
+        startDist = dist;
+        startZoom = this.mushafZoom;
+        const sizerRect = sizer.getBoundingClientRect();
+        anchorX = (midX - sizerRect.left) / startZoom;
+        anchorY = (midY - sizerRect.top) / startZoom;
+        return;
+      }
+      if (e.touches.length === 0) {
+        if (this.mushafZoom < 1.06) {
+          this._resetMushafZoom(true);
+        }
+        clearTimeout(pinchReleaseTimer);
+        pinchReleaseTimer = setTimeout(() => {
+          this.isPinching = false;
+          this._forEachCanvas((c) => c.setPinching(false));
+        }, 90);
+      }
+    };
+
+    vp.addEventListener('touchend', onPinchEnd, { capture: true, passive: true });
+    vp.addEventListener('touchcancel', onPinchEnd, { capture: true, passive: true });
+
+    // Trackpad pinch / Ctrl + Wheel zoom on desktop & laptop
+    vp.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const prevZoom = this.mushafZoom;
+      if (prevZoom <= 1.001) {
+        this.zoomBaseWidth = this.el.madinahPageSheet.offsetWidth;
+        this.zoomBaseHeight = this.el.madinahPageSheet.offsetHeight;
+      }
+      const sizerRect = sizer.getBoundingClientRect();
+      const ax = (e.clientX - sizerRect.left) / prevZoom;
+      const ay = (e.clientY - sizerRect.top) / prevZoom;
+
+      const factor = Math.exp(-e.deltaY * 0.008);
+      const nextZoom = Math.max(1, Math.min(3.5, prevZoom * factor));
+      if (nextZoom < 1.03) {
+        this._resetMushafZoom(true);
+        return;
+      }
+      this._setMushafZoom(nextZoom);
+
+      const newRect = sizer.getBoundingClientRect();
+      vp.scrollLeft += (newRect.left + ax * nextZoom) - e.clientX;
+      vp.scrollTop += (newRect.top + ay * nextZoom) - e.clientY;
+    }, { passive: false });
+
+    this.el.zoomResetBtn?.addEventListener('click', () => this._resetMushafZoom());
+  }
+
+  _setMushafZoom(scale) {
+    const z = Math.max(1, Math.min(3.5, Number(scale) || 1));
+    const sheet = this.el.madinahPageSheet;
+    const sizer = this.el.mushafZoomSizer;
+    const vp = this.el.mushafViewport;
+    if (!sheet || !sizer || !vp) return;
+
+    if (z <= 1.001) {
+      this._resetMushafZoom(true);
+      return;
+    }
+
+    if (!this.zoomBaseWidth || !this.zoomBaseHeight) {
+      this.zoomBaseWidth = sheet.offsetWidth;
+      this.zoomBaseHeight = sheet.offsetHeight;
+    }
+
+    this.mushafZoom = z;
+    vp.classList.add('is-zoomed');
+    sheet.style.width = `${this.zoomBaseWidth}px`;
+    sheet.style.transform = `scale(${z})`;
+    sizer.style.width = `${Math.ceil(this.zoomBaseWidth * z)}px`;
+    sizer.style.height = `${Math.ceil(this.zoomBaseHeight * z)}px`;
+
+    if (this.el.zoomResetLabel) {
+      this.el.zoomResetLabel.textContent = `${Math.round(z * 100)}%`;
+    }
+    this.el.zoomResetBtn?.classList.add('visible');
+  }
+
+  _resetMushafZoom(silent = false) {
+    const wasZoomed = this.mushafZoom > 1.001;
+    this.mushafZoom = 1;
+    this.zoomBaseWidth = 0;
+    this.zoomBaseHeight = 0;
+    this.el.mushafViewport?.classList.remove('is-zoomed');
+    if (this.el.madinahPageSheet) {
+      this.el.madinahPageSheet.style.width = '';
+      this.el.madinahPageSheet.style.transform = '';
+    }
+    if (this.el.mushafZoomSizer) {
+      this.el.mushafZoomSizer.style.width = '';
+      this.el.mushafZoomSizer.style.height = '';
+    }
+    this.el.zoomResetBtn?.classList.remove('visible');
+    if (wasZoomed && !silent) {
+      this.showToast('Zoom dikembalikan ke 100%');
+    }
   }
 
   _toggleDrawer(open) {
@@ -989,6 +1164,7 @@ class MushafMadinahApp {
   }
 
   async loadPage(pageNum, options = {}) {
+    this._resetMushafZoom(true);
     const p = Math.max(1, Math.min(TOTAL_PAGES, Number(pageNum) || 1));
     this._syncSpreadClasses();
     const twoActive = this.isTwoPageActive();

@@ -224,6 +224,7 @@
             <span id="strokeCountChip">0 coretan</span>
           </div>
 
+          <div id="mushafZoomSizer" class="mushaf-zoom-sizer">
           <section id="madinahPageSheet" class="haf-page-sheet" aria-label="Halaman Mushaf Madinah">
             <div class="haf-spread-grid">
               <!-- Primary / Right Page (Odd Page in 2-Page Spread) -->
@@ -310,8 +311,16 @@
               </div>
             </div>
           </section>
+          </div>
         </div>
       </main>
+
+      <!-- Floating Zoom Level & Reset Pill (Visible when pinched/zoomed > 100%) -->
+      <button id="zoomResetBtn" class="zoom-reset-pill" title="Ketuk untuk kembali ke ukuran normal (100%)" aria-label="Reset zoom mushaf">
+        <span id="zoomResetLabel">100%</span>
+        <span class="zoom-reset-sep">·</span>
+        <span>Reset</span>
+      </button>
 
       <!-- Backdrop for Makna overlay on Phone & Tablet Portrait -->
       <div id="meaningBackdrop" class="meaning-backdrop"></div>

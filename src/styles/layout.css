@@ -1473,3 +1473,72 @@ body.write-focus-mode .popover-panel:not(.audio-popover) {
   transform: translateX(-50%);
   z-index: 95;
 }
+
+/* ==========================================================================
+   PINCH-TO-ZOOM (2-Finger Zoom In/Out & Pan on Mushaf Sheet)
+   ========================================================================== */
+.mushaf-zoom-sizer {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.mushaf-viewport.is-zoomed {
+  overflow: auto;
+  scroll-behavior: auto;
+}
+
+.mushaf-viewport.is-zoomed .madinah-book-wrap {
+  max-width: none !important;
+  width: fit-content;
+  min-width: 100%;
+}
+
+.mushaf-viewport.is-zoomed .haf-page-sheet {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.zoom-reset-pill {
+  position: fixed;
+  right: calc(14px + var(--safe-right));
+  bottom: calc(var(--audiobar-h) + var(--safe-bottom) + 12px);
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  z-index: 62;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.zoom-reset-pill.visible {
+  display: inline-flex;
+}
+
+.zoom-reset-pill:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.zoom-reset-pill:active {
+  transform: scale(0.95);
+}
+
+.zoom-reset-sep {
+  opacity: 0.55;
+}
+
+body.write-focus-mode:not(.write-audio-open) .zoom-reset-pill {
+  bottom: calc(14px + var(--safe-bottom));
+}

@@ -29,6 +29,7 @@ export class MushafCanvasEngine {
     this.activeStroke = null;
     this.activePointerId = null;
     this.lastPointerType = null;
+    this.isPinching = false;
 
     this.width = 1;
     this.height = 1;
@@ -75,9 +76,8 @@ export class MushafCanvasEngine {
   }
 
   resize() {
-    const rect = this.stage.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
+    const w = Math.max(1, Math.round(this.stage.clientWidth || this.stage.offsetWidth || 1));
+    const h = Math.max(1, Math.round(this.stage.clientHeight || this.stage.offsetHeight || 1));
     if (w === this.width && h === this.height && this.canvas.width === Math.round(w * this.dpr)) {
       return;
     }
@@ -123,6 +123,19 @@ export class MushafCanvasEngine {
     this.canvas.classList.toggle('hidden-strokes', !this.visible);
   }
 
+  setPinching(pinching) {
+    this.isPinching = Boolean(pinching);
+    if (this.isPinching) this.cancelActiveStroke();
+  }
+
+  cancelActiveStroke() {
+    if (!this.activeStroke) return;
+    this.activeStroke = null;
+    this.activePointerId = null;
+    this.render();
+    this.callbacks.onPointerActivity?.(this.lastPointerType || 'touch', false);
+  }
+
   _syncCanvasClasses() {
     const isDrawing = this.mode === 'draw';
     this.canvas.classList.toggle('drawing-active', isDrawing && !this.pencilOnly);
@@ -157,6 +170,7 @@ export class MushafCanvasEngine {
   _shouldAcceptPointer(e) {
     if (e.button !== 0 && e.pointerType === 'mouse') return false;
     if (!this.visible) return false;
+    if (this.isPinching && e.pointerType === 'touch') return false;
 
     const isPen = e.pointerType === 'pen';
     const isTouch = e.pointerType === 'touch';
